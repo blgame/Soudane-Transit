@@ -4,11 +4,13 @@ import { FormEvent, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Calculator, Route } from "lucide-react";
 import { SectionIntro } from "../components/SectionIntro";
+import { Turnstile } from "../components/Turnstile";
 import { cn } from "../lib/utils";
 
 export default function CotationPage() {
   const [quoteStatus, setQuoteStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [quoteMessage, setQuoteMessage] = useState("");
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
   const [cbm, setCbm] = useState({ length: "120", width: "80", height: "100", quantity: "6" });
 
   const cbmValue = useMemo(() => {
@@ -36,11 +38,18 @@ export default function CotationPage() {
         form.reset();
       } else {
         setQuoteStatus("error");
-        setQuoteMessage("Envoyez votre demande directement à kessotransit@yahoo.fr ou appelez le +221 33 842 78 35.");
+        setQuoteMessage(
+          response.status === 400 && result.message
+            ? result.message
+            : "Envoyez votre demande directement à kessotransit@yahoo.fr ou appelez le +221 33 842 78 35."
+        );
       }
     } catch {
       setQuoteStatus("error");
       setQuoteMessage("Envoyez votre demande directement à kessotransit@yahoo.fr ou appelez le +221 33 842 78 35.");
+    } finally {
+      // Un jeton anti-robot ne sert qu'une fois : on en redemande un pour un éventuel nouvel envoi.
+      setCaptchaResetKey((k) => k + 1);
     }
   };
 
@@ -60,7 +69,7 @@ export default function CotationPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55 }}
               onSubmit={handleQuoteSubmit}
-              className="grid gap-4 rounded-lg border border-slate-200 bg-white p-5 shadow-premium dark:border-white/10 dark:bg-white/10 sm:grid-cols-2"
+              className="relative grid gap-4 rounded-lg border border-slate-200 bg-white p-5 shadow-premium dark:border-white/10 dark:bg-white/10 sm:grid-cols-2"
             >
               {[
                 { label: "Nom", name: "nom", placeholder: "Votre nom", type: "text" },
@@ -93,6 +102,16 @@ export default function CotationPage() {
                 <span className="mb-2 block text-xs font-black uppercase tracking-[0.18em] text-slate-500 dark:text-slate-300">Message</span>
                 <textarea className="field min-h-32 resize-y" name="message" placeholder="Décrivez votre besoin, les délais et les contraintes de livraison." />
               </label>
+
+              {/* Champ piège : invisible pour les humains, rempli par les robots. */}
+              <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
+                <label>
+                  Site web
+                  <input name="siteWeb" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+                </label>
+              </div>
+
+              <Turnstile resetKey={captchaResetKey} className="sm:col-span-2" />
 
               <button
                 type="submit"

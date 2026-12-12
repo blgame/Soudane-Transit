@@ -11,7 +11,11 @@ type CotationPayload = {
   typeConteneur?: string;
   volumePoids?: string;
   message?: string;
+  siteWeb?: string;
+  "cf-turnstile-response"?: string;
 };
+
+type ContactData = Omit<Required<CotationPayload>, "siteWeb" | "cf-turnstile-response">;
 
 const recipientEmail = process.env.QUOTE_TO_EMAIL || "kessotransit@yahoo.fr";
 
@@ -48,7 +52,7 @@ function escapeHtml(value: string) {
     .replaceAll("'", "&#039;");
 }
 
-function buildPlainText(data: Required<CotationPayload>) {
+function buildPlainText(data: ContactData) {
   return [
     "Nouvelle demande de cotation Soudane Transit",
     "",
@@ -67,7 +71,7 @@ function buildPlainText(data: Required<CotationPayload>) {
   ].join("\n");
 }
 
-function buildHtml(data: Required<CotationPayload>) {
+function buildHtml(data: ContactData) {
   const rows = [
     ["Nom", data.nom],
     ["Société", data.societe || "Non renseigné"],
@@ -113,6 +117,30 @@ function buildMailto(subject: string, body: string) {
   return `mailto:${recipientEmail}?${params.toString()}`;
 }
 
+async function verifyTurnstile(token: string, ip: string | null) {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) {
+    console.warn("TURNSTILE_SECRET_KEY absent : vérification anti-robot désactivée.");
+    return true;
+  }
+  if (!token) return false;
+
+  const form = new URLSearchParams({ secret, response: token });
+  if (ip) form.set("remoteip", ip);
+
+  try {
+    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      body: form
+    });
+    const result = (await res.json()) as { success?: boolean };
+    return result.success === true;
+  } catch (error) {
+    console.error("Turnstile verification error:", error);
+    return false;
+  }
+}
+
 export async function POST(request: Request) {
   let body: CotationPayload;
 
@@ -125,7 +153,23 @@ export async function POST(request: Request) {
     );
   }
 
-  const data: Required<CotationPayload> = {
+  // Champ piège rempli : c'est un robot. On répond « succès » sans rien envoyer pour ne pas l'alerter.
+  if (normalize(body.siteWeb)) {
+    return NextResponse.json({
+      message: "Votre demande de cotation a été envoyée avec succès."
+    });
+  }
+
+  const ip = request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
+  const isHuman = await verifyTurnstile(normalize(body["cf-turnstile-response"]), ip);
+  if (!isHuman) {
+    return NextResponse.json(
+      { message: "La vérification anti-robot a échoué. Merci de cocher la case et de réessayer." },
+      { status: 400 }
+    );
+  }
+
+  const data: ContactData = {
     nom: truncate(normalize(body.nom), "nom"),
     societe: truncate(normalize(body.societe), "societe"),
     telephone: truncate(normalize(body.telephone), "telephone"),
