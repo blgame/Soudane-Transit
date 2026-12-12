@@ -26,6 +26,8 @@ const nextConfig = {
   poweredByHeader: false,
 
   images: {
+    // Qualités d'image autorisées (obligatoire depuis Next.js 16) : 85 pour les grandes photos de fond.
+    qualities: [75, 85],
     remotePatterns: [
       {
         protocol: "https",

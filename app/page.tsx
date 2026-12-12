@@ -1,72 +1,163 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { animate, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Phone } from "lucide-react";
-import { solutionPillars, processSteps, heroImage } from "./lib/data";
+import { solutionPillars, processSteps } from "./lib/data";
+import { ContainerJourney } from "./components/ContainerJourney";
+import { JourneyPhotos } from "./components/JourneyPhotos";
 import { cn } from "./lib/utils";
 
 // Chiffres confirmés par Soudane Transit.
 const facts = [
-  { value: "20 ans", label: "d'expérience au port de Dakar" },
-  { value: "1 000+", label: "dossiers traités chaque année" },
-  { value: "350+", label: "clients chaque année" },
-  { value: "24 h", label: "pour recevoir votre cotation" },
+  { value: 20, suffix: " ans", label: "d'expérience au port de Dakar" },
+  { value: 1000, suffix: "+", label: "dossiers traités chaque année" },
+  { value: 350, suffix: "+", label: "clients chaque année" },
+  { value: 24, suffix: " h", label: "pour recevoir votre cotation" }
 ];
+
+const heroWords = "Vos marchandises arrivent à temps.".split(" ");
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+
+// Moments clés de l'ouverture (en secondes).
+const T_TITLE = 0.15;
+const T_TEXT = T_TITLE + heroWords.length * 0.05 + 0.3;
+const T_FACTS = T_TEXT + 0.3;
+
+/** Chiffre qui défile de 0 jusqu'à sa valeur, une seule fois, pendant l'ouverture. */
+function CountUp({ value, suffix, delay, skip }: { value: number; suffix: string; delay: number; skip: boolean }) {
+  // La vraie valeur est écrite dans la page (pour Google et sans JavaScript) ;
+  // le défilement ne démarre qu'une fois la page ouverte, pendant que le chiffre est encore invisible.
+  const [shown, setShown] = useState(value);
+
+  useEffect(() => {
+    if (skip) {
+      setShown(value);
+      return;
+    }
+    setShown(0);
+    const controls = animate(0, value, {
+      duration: 1,
+      delay,
+      ease: EASE_OUT,
+      onUpdate: (v) => setShown(Math.round(v))
+    });
+    return () => controls.stop();
+  }, [value, delay, skip]);
+
+  return (
+    <>
+      {shown.toLocaleString("fr-FR")}
+      {suffix}
+    </>
+  );
+}
 
 const ctaPrimary =
   "inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-7 py-4 text-base font-bold text-white transition hover:bg-[#e96f17] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
 
 export default function Home() {
   const reduceMotion = useReducedMotion();
+  // Étape du voyage en cours : la photo de fond suit l'animation.
+  const [stage, setStage] = useState(0);
 
   return (
     <main className="overflow-hidden">
-      {/* Accueil : la photo du port, le message, deux façons d'agir. */}
+      {/* Accueil : le message, deux façons d'agir, et le voyage animé d'un conteneur. */}
       <section className="relative isolate bg-brand-night pt-32 text-white">
-        <Image
-          src={heroImage}
-          alt="Terminal portuaire avec navire cargo et conteneurs"
-          fill
-          priority
-          sizes="100vw"
-          className="-z-10 object-cover opacity-70"
-        />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-night via-brand-night/80 to-brand-night/10" />
-        <div className="absolute inset-x-0 bottom-0 -z-10 h-48 bg-gradient-to-t from-brand-night to-transparent" />
+        <JourneyPhotos stage={stage} />
+        <div className="relative flex flex-col">
+          {/* Le voyage du conteneur : sous le texte sur mobile, en fond de l'accueil sur grand écran. */}
+          <motion.div
+            className="relative order-last h-56 sm:h-72 lg:absolute lg:inset-x-0 lg:bottom-0 lg:-z-10 lg:h-[clamp(16rem,40svh,24rem)]"
+            initial={reduceMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.3, ease: EASE_OUT }}
+          >
+            <ContainerJourney reduceMotion={!!reduceMotion} onStageChange={setStage} />
+            <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-[55%] bg-gradient-to-r from-brand-night/90 via-brand-night/60 to-transparent [mask-image:linear-gradient(to_bottom,transparent,black_45%)] lg:block" />
+          </motion.div>
 
-        <div className="container-shell flex min-h-[calc(92svh-8rem)] flex-col justify-center pb-16 pt-10">
-          <h1 className="font-display hero-title max-w-5xl uppercase">
-            Vos marchandises arrivent à temps.
-          </h1>
-          <p className="mt-6 max-w-2xl text-2xl font-semibold text-brand-light sm:text-3xl">
-            Sans blocage. Sans mauvaise surprise.
-          </p>
-          <p className="mt-6 max-w-xl text-lg leading-8 text-white/80">
-            Soudane Transit gère vos opérations import/export depuis le port de Dakar : dédouanement,
-            transport et livraison jusqu&apos;à votre entrepôt.
-          </p>
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-            <Link href="/cotation" className={ctaPrimary}>
-              Demander un devis
-              <ArrowRight className="h-5 w-5" aria-hidden="true" />
-            </Link>
-            <a
-              href="tel:+221338427835"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/40 px-7 py-4 text-base font-bold text-white transition hover:border-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+          <div className="container-shell flex flex-col justify-center pb-10 pt-10 lg:pb-[clamp(11rem,26svh,16rem)]">
+            {/* Le titre monte mot par mot, comme des conteneurs qu'on empile. */}
+            <h1 className="font-display hero-title max-w-5xl uppercase">
+              {heroWords.map((word, i) => (
+                <span key={i} className="-mb-[0.12em] inline-block overflow-hidden pb-[0.12em] align-top">
+                  <motion.span
+                    className="inline-block"
+                    initial={reduceMotion ? false : { y: "110%" }}
+                    animate={{ y: "0%" }}
+                    transition={{
+                      duration: 0.6,
+                      delay: T_TITLE + i * 0.05,
+                      ease: EASE_OUT
+                    }}
+                  >
+                    {word}
+                  </motion.span>
+                  {i < heroWords.length - 1 ? "\u00a0" : null}
+                </span>
+              ))}
+            </h1>
+            <motion.p
+              className="mt-6 max-w-2xl text-2xl font-semibold text-brand-light sm:text-3xl"
+              initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: T_TEXT, ease: EASE_OUT }}
             >
-              <Phone className="h-5 w-5" aria-hidden="true" />
-              Appeler le 33 842 78 35
-            </a>
+              Sans blocage. Sans mauvaise surprise.
+            </motion.p>
+            <motion.p
+              className="mt-6 max-w-xl text-lg leading-8 text-white/80"
+              initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.5,
+                delay: T_TEXT + 0.08,
+                ease: EASE_OUT
+              }}
+            >
+              Soudane Transit gère vos opérations import/export depuis le port de Dakar : dédouanement, transport et livraison
+              jusqu&apos;à votre entrepôt.
+            </motion.p>
+            <motion.div
+              className="mt-10 flex flex-col gap-3 sm:flex-row"
+              initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.5,
+                delay: T_TEXT + 0.16,
+                ease: EASE_OUT
+              }}
+            >
+              <Link href="/cotation" className={ctaPrimary}>
+                Demander un devis
+                <ArrowRight className="h-5 w-5" aria-hidden="true" />
+              </Link>
+              <a
+                href="tel:+221338427835"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/40 px-7 py-4 text-base font-bold text-white transition hover:border-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              >
+                <Phone className="h-5 w-5" aria-hidden="true" />
+                Appeler le 33 842 78 35
+              </a>
+            </motion.div>
           </div>
         </div>
 
         <div className="border-t border-white/15">
           <dl className="container-shell grid grid-cols-2 lg:grid-cols-4">
             {facts.map((fact, i) => (
-              <div
+              <motion.div
                 key={fact.label}
+                initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.5,
+                  delay: T_FACTS + i * 0.06,
+                  ease: EASE_OUT
+                }}
                 className={cn(
                   "py-6 pr-4",
                   i % 2 === 1 && "border-l border-white/15 pl-4 sm:pl-6",
@@ -76,10 +167,12 @@ export default function Home() {
               >
                 <dt className="sr-only">{fact.label}</dt>
                 <dd>
-                  <span className="font-display block text-4xl sm:text-5xl">{fact.value}</span>
+                  <span className="font-display block text-4xl tabular-nums sm:text-5xl">
+                    <CountUp value={fact.value} suffix={fact.suffix} delay={T_FACTS + i * 0.1} skip={!!reduceMotion} />
+                  </span>
                   <span className="mt-2 block text-sm text-white/70">{fact.label}</span>
                 </dd>
-              </div>
+              </motion.div>
             ))}
           </dl>
         </div>
@@ -139,7 +232,9 @@ export default function Home() {
       <section className="bg-brand-gray py-20 dark:bg-[#07140f] sm:py-28" aria-labelledby="metiers-titre">
         <div className="container-shell">
           <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-            <h2 id="metiers-titre" className="section-title">Nos métiers</h2>
+            <h2 id="metiers-titre" className="section-title">
+              Nos métiers
+            </h2>
             <Link
               href="/services"
               className="inline-flex items-center gap-2 text-base font-bold text-brand-green underline-offset-4 hover:underline dark:text-brand-light"
