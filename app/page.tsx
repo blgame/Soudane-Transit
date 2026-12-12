@@ -2,140 +2,189 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowRight, BadgeCheck, Calculator, Headphones } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import { solutionPillars, heroImage } from "./lib/data";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowRight, Phone } from "lucide-react";
+import { solutionPillars, processSteps, heroImage } from "./lib/data";
+import { cn } from "./lib/utils";
+
+// Chiffres confirmés par Soudane Transit.
+const facts = [
+  { value: "20 ans", label: "d'expérience au port de Dakar" },
+  { value: "1 000+", label: "dossiers traités chaque année" },
+  { value: "350+", label: "clients chaque année" },
+  { value: "24 h", label: "pour recevoir votre cotation" },
+];
+
+const ctaPrimary =
+  "inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-7 py-4 text-base font-bold text-white transition hover:bg-[#e96f17] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
 
 export default function Home() {
+  const reduceMotion = useReducedMotion();
+
   return (
     <main className="overflow-hidden">
-      <section className="relative overflow-hidden bg-brand-dark pt-32">
+      {/* Accueil : la photo du port, le message, deux façons d'agir. */}
+      <section className="relative isolate bg-brand-night pt-32 text-white">
         <Image
           src={heroImage}
           alt="Terminal portuaire avec navire cargo et conteneurs"
           fill
           priority
           sizes="100vw"
-          className="object-cover opacity-40"
+          className="-z-10 object-cover opacity-70"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#041b12]/98 via-[#073822]/95 to-[#073822]/80" />
-        <div className="maritime-grid absolute inset-0 opacity-60" />
-        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-brand-gray to-transparent dark:from-[#07140f]" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-night via-brand-night/80 to-brand-night/10" />
+        <div className="absolute inset-x-0 bottom-0 -z-10 h-48 bg-gradient-to-t from-brand-night to-transparent" />
 
-        <div className="container-shell relative z-10 grid min-h-[calc(88svh-8rem)] items-center gap-10 pb-28 lg:grid-cols-[1.03fr_0.97fr]">
-          <motion.div
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: "easeOut" }}
-          >
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-black uppercase tracking-[0.24em] text-brand-light backdrop-blur">
-              <BadgeCheck className="h-4 w-4 text-brand-orange" />
-              Transit premium à Dakar
-            </div>
-            <h1 className="mt-7 max-w-4xl text-4xl font-black tracking-normal text-white sm:text-5xl lg:text-6xl">
-              Vos marchandises arrivent à temps. Sans blocage. Sans mauvaise surprise.
-            </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-9 text-white/80">
-              Soudane Transit gère vos opérations import/export depuis le port de Dakar — dédouanement, transport, livraison — avec plus de 20 ans d'expérience terrain.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              {["Mer", "Air", "Terre", "Douane"].map((item) => (
-                <span
-                  key={item}
-                  className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-black uppercase tracking-[0.2em] text-white backdrop-blur"
-                >
-                  {item}
-                </span>
-              ))}
-            </div>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <Link
-                href="/cotation"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-green px-6 py-4 text-sm font-black text-white shadow-xl shadow-black/20 transition hover:-translate-y-0.5 hover:bg-[#095a31]"
-              >
-                Obtenir un devis
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/services"
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/30 px-6 py-4 text-sm font-black text-white backdrop-blur transition hover:border-white/60"
-              >
-                Nos services
-              </Link>
-            </div>
-          </motion.div>
+        <div className="container-shell flex min-h-[calc(92svh-8rem)] flex-col justify-center pb-16 pt-10">
+          <h1 className="font-display hero-title max-w-5xl uppercase">
+            Vos marchandises arrivent à temps.
+          </h1>
+          <p className="mt-6 max-w-2xl text-2xl font-semibold text-brand-light sm:text-3xl">
+            Sans blocage. Sans mauvaise surprise.
+          </p>
+          <p className="mt-6 max-w-xl text-lg leading-8 text-white/80">
+            Soudane Transit gère vos opérations import/export depuis le port de Dakar : dédouanement,
+            transport et livraison jusqu&apos;à votre entrepôt.
+          </p>
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+            <Link href="/cotation" className={ctaPrimary}>
+              Demander un devis
+              <ArrowRight className="h-5 w-5" aria-hidden="true" />
+            </Link>
+            <a
+              href="tel:+221338427835"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/40 px-7 py-4 text-base font-bold text-white transition hover:border-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            >
+              <Phone className="h-5 w-5" aria-hidden="true" />
+              Appeler le 33 842 78 35
+            </a>
+          </div>
         </div>
 
-        <div className="container-shell relative z-20 -mt-20 pb-8">
+        <div className="border-t border-white/15">
+          <dl className="container-shell grid grid-cols-2 lg:grid-cols-4">
+            {facts.map((fact, i) => (
+              <div
+                key={fact.label}
+                className={cn(
+                  "py-6 pr-4",
+                  i % 2 === 1 && "border-l border-white/15 pl-4 sm:pl-6",
+                  i === 2 && "lg:border-l lg:border-white/15 lg:pl-6",
+                  i >= 2 && "border-t border-white/15 lg:border-t-0"
+                )}
+              >
+                <dt className="sr-only">{fact.label}</dt>
+                <dd>
+                  <span className="font-display block text-4xl sm:text-5xl">{fact.value}</span>
+                  <span className="mt-2 block text-sm text-white/70">{fact.label}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      {/* Le parcours d'un conteneur : l'élément signature de la page. */}
+      <section className="container-wall py-20 text-white sm:py-28" aria-labelledby="parcours-titre">
+        <div className="container-shell">
+          <h2 id="parcours-titre" className="font-display max-w-3xl text-5xl uppercase sm:text-6xl lg:text-7xl">
+            Le parcours de votre conteneur
+          </h2>
+          <p className="mt-5 max-w-xl text-lg leading-8 text-white/75">
+            Du navire à votre entrepôt, une seule équipe suit votre dossier à chaque étape.
+          </p>
+
+          {/* Le rail se remplit une fois, quand les étapes apparaissent à l'écran. */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.32, duration: 0.55 }}
-            className="grid gap-0 overflow-hidden rounded-lg bg-white shadow-premium dark:bg-[#0b1f17] lg:grid-cols-[0.8fr_1.2fr_auto]"
+            className="relative mt-14 lg:mt-20"
+            initial={reduceMotion ? "shown" : "hidden"}
+            whileInView="shown"
+            viewport={{ once: true, amount: 0.4 }}
           >
-            <div className="grid grid-cols-2 border-b border-slate-200 lg:border-b-0 lg:border-r dark:border-white/10">
-              {([["Cotation", Calculator, "/cotation"], ["Support", Headphones, "#contact"]] as [string, LucideIcon, string][]).map(([label, Icon, href]) => (
-                <Link
-                  key={label}
-                  href={href}
-                  className="flex min-h-20 flex-col items-center justify-center gap-2 px-3 text-sm font-black text-brand-dark transition hover:bg-brand-light dark:text-white dark:hover:bg-white/10"
-                >
-                  <Icon className="h-5 w-5 text-brand-orange" />
-                  {label}
-                </Link>
-              ))}
-            </div>
-
-            <div className="grid gap-4 p-5 md:grid-cols-3">
-              {[["Origine", "Dakar Gateway"], ["Mode", "Sea · Air · Road"], ["Délai", "Réponse sous 24h"]].map(([label, value]) => (
-                <div key={label} className="rounded-lg bg-brand-gray px-4 py-3 dark:bg-white/10">
-                  <p className="text-xs font-black uppercase tracking-[0.18em] text-slate-500 dark:text-slate-300">{label}</p>
-                  <p className="mt-2 text-sm font-black text-brand-dark dark:text-white">{value}</p>
-                </div>
-              ))}
-            </div>
-
-            <Link
-              href="/cotation"
-              className="inline-flex items-center justify-center gap-2 bg-brand-green px-6 py-5 text-sm font-black text-white transition hover:bg-[#095a31]"
+            <div
+              className="absolute left-[1.375rem] top-0 h-full w-0.5 bg-white/15 lg:left-0 lg:top-[1.375rem] lg:h-0.5 lg:w-full"
+              aria-hidden="true"
             >
-              Démarrer
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+              <motion.div
+                className="hidden h-full w-full origin-left bg-brand-orange lg:block"
+                variants={{ hidden: { scaleX: 0 }, shown: { scaleX: 1 } }}
+                transition={{ duration: 1.6, ease: [0.65, 0, 0.35, 1] }}
+              />
+              <motion.div
+                className="h-full w-full origin-top bg-brand-orange lg:hidden"
+                variants={{ hidden: { scaleY: 0 }, shown: { scaleY: 1 } }}
+                transition={{ duration: 1.6, ease: [0.65, 0, 0.35, 1] }}
+              />
+            </div>
+
+            <ol className="relative grid gap-10 lg:grid-cols-5 lg:gap-6">
+              {processSteps.map((step, index) => (
+                <li key={step.title} className="flex gap-5 lg:block">
+                  <span className="font-display grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-brand-orange bg-brand-night text-xl text-white">
+                    {index + 1}
+                  </span>
+                  <div>
+                    <h3 className="font-display text-2xl uppercase lg:mt-6">{step.title}</h3>
+                    <p className="mt-3 max-w-xs text-base leading-7 text-white/75">{step.description}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </motion.div>
         </div>
       </section>
 
-      <section className="bg-brand-gray py-10 dark:bg-[#07140f]">
+      {/* Les quatre métiers. */}
+      <section className="bg-brand-gray py-20 dark:bg-[#07140f] sm:py-28" aria-labelledby="metiers-titre">
         <div className="container-shell">
-          <div className="grid gap-4 lg:grid-cols-4">
-            {solutionPillars.map((solution, index) => {
-              const Icon = solution.icon;
+          <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+            <h2 id="metiers-titre" className="section-title">Nos métiers</h2>
+            <Link
+              href="/services"
+              className="inline-flex items-center gap-2 text-base font-bold text-brand-green underline-offset-4 hover:underline dark:text-brand-light"
+            >
+              Voir tous les services
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="mt-12 grid border-t-2 border-brand-ink dark:border-white/30 sm:grid-cols-2">
+            {solutionPillars.map((pillar, i) => {
+              const Icon = pillar.icon;
               return (
-                <motion.article
-                  key={solution.title}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-80px" }}
-                  transition={{ delay: index * 0.05, duration: 0.42 }}
-                  className="group relative overflow-hidden rounded-lg border border-slate-200 bg-white p-6 shadow-soft transition hover:-translate-y-1 hover:border-brand-green/30 hover:shadow-premium dark:border-white/10 dark:bg-white/10"
+                <article
+                  key={pillar.title}
+                  className={cn(
+                    "flex gap-5 border-b border-brand-steel py-8 dark:border-white/10",
+                    i % 2 === 0 ? "sm:pr-10" : "sm:border-l sm:pl-10"
+                  )}
                 >
-                  <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-green to-brand-orange" />
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <p className="text-xs font-black uppercase tracking-[0.22em] text-brand-orange">{solution.label}</p>
-                      <h2 className="mt-3 text-xl font-black text-brand-dark dark:text-white">{solution.title}</h2>
-                    </div>
-                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-brand-light text-brand-green transition group-hover:bg-brand-green group-hover:text-white">
-                      <Icon className="h-6 w-6" />
-                    </span>
+                  <Icon className="mt-1 h-7 w-7 shrink-0 text-brand-green dark:text-brand-light" aria-hidden="true" />
+                  <div>
+                    <h3 className="font-display text-3xl text-brand-ink dark:text-white">{pillar.title}</h3>
+                    <p className="mt-2 max-w-md text-base leading-7 text-slate-600 dark:text-slate-300">{pillar.description}</p>
                   </div>
-                  <p className="mt-4 text-sm leading-7 text-slate-600 dark:text-slate-300">{solution.description}</p>
-                </motion.article>
+                </article>
               );
             })}
           </div>
+        </div>
+      </section>
+
+      {/* Appel à l'action final. */}
+      <section className="bg-brand-green py-16 text-white sm:py-20">
+        <div className="container-shell flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
+          <div>
+            <h2 className="font-display text-4xl uppercase sm:text-5xl">Un conteneur arrive bientôt ?</h2>
+            <p className="mt-3 max-w-xl text-lg leading-8 text-white/85">
+              Envoyez-nous les détails de votre marchandise : vous recevez une cotation sous 24 h.
+            </p>
+          </div>
+          <Link href="/cotation" className={cn(ctaPrimary, "shrink-0")}>
+            Demander un devis
+            <ArrowRight className="h-5 w-5" aria-hidden="true" />
+          </Link>
         </div>
       </section>
     </main>

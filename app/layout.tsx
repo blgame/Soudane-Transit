@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
+import { Archivo } from "next/font/google";
 import "./globals.css";
 import { Header } from "./components/Header";
 import { Footer } from "./components/Footer";
+
+// Archivo : une seule famille, en version condensée pour les titres (esprit marquage de conteneur)
+// et en largeur normale pour le texte. Téléchargée au build et servie par le site lui-même.
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://soudane-transit.com"),
@@ -25,7 +30,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" suppressHydrationWarning>
+    <html lang="fr" className={archivo.variable} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{

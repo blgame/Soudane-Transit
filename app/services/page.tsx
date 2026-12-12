@@ -31,7 +31,7 @@ export default function ServicesPage() {
                   <div className="grid h-12 w-12 place-items-center rounded-lg bg-brand-light text-brand-green transition group-hover:bg-brand-orange group-hover:text-white">
                     <Icon className="h-6 w-6" />
                   </div>
-                  <h3 className="mt-5 text-lg font-black text-brand-dark dark:text-white">{service.title}</h3>
+                  <h3 className="mt-5 text-lg font-bold text-brand-dark dark:text-white">{service.title}</h3>
                   <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">{service.description}</p>
                 </motion.article>
               );

@@ -24,7 +24,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h3 className="text-sm font-black uppercase tracking-[0.22em] text-brand-orange">Liens rapides</h3>
+          <h3 className="text-sm font-bold text-brand-orange">Liens rapides</h3>
           <div className="mt-5 grid gap-3">
             {navItems.map((item) => (
               <Link key={item.href} href={item.href} className="text-sm font-semibold text-white/70 transition hover:text-white">
@@ -35,7 +35,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h3 className="text-sm font-black uppercase tracking-[0.22em] text-brand-orange">Contact</h3>
+          <h3 className="text-sm font-bold text-brand-orange">Contact</h3>
           <div className="mt-5 grid gap-3 text-sm font-semibold text-white/75">
             <span className="flex items-center gap-3"><MapPin className="h-4 w-4 text-brand-orange" />Rue du Liban x Brazza, Dakar</span>
             <span className="flex items-center gap-3"><Phone className="h-4 w-4 text-brand-orange" />+221 33 842 78 35</span>
@@ -56,7 +56,6 @@ export function Footer() {
       <div className="border-t border-white/10 py-5">
         <div className="container-shell flex flex-col justify-between gap-3 text-sm font-semibold text-white/60 sm:flex-row">
           <span>© 2026 Soudane Transit. Tous droits réservés.</span>
-          <span>Transit maritime · aérien · douane · transport</span>
         </div>
       </div>
     </footer>

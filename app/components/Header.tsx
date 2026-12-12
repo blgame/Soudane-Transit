@@ -88,7 +88,7 @@ export function Header() {
           </button>
           <Link
             href="/cotation"
-            className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-5 py-3 text-sm font-black text-white shadow-lg shadow-brand-orange/25 transition hover:-translate-y-0.5 hover:bg-[#e96f17]"
+            className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-5 py-3 text-sm font-bold text-white shadow-lg shadow-brand-orange/25 transition hover:-translate-y-0.5 hover:bg-[#e96f17]"
           >
             Demander une cotation
             <ArrowRight className="h-4 w-4" />
@@ -132,7 +132,7 @@ export function Header() {
               </button>
               <Link
                 href="/cotation"
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3 text-sm font-black text-white"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3 text-sm font-bold text-white"
               >
                 Demander une cotation
               </Link>

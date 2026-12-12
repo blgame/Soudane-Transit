@@ -75,7 +75,7 @@ export default function CarrieresPage() {
                 className="relative mt-8 rounded-lg border border-brand-green/30 bg-brand-light p-6 dark:bg-brand-green/10"
               >
                 <Briefcase className="h-7 w-7 text-brand-green dark:text-brand-light" />
-                <p className="mt-4 text-sm font-black text-brand-dark dark:text-white">Candidature spontanée</p>
+                <p className="mt-4 text-sm font-bold text-brand-dark dark:text-white">Candidature spontanée</p>
                 <p className="mt-2 text-sm leading-7 text-slate-600 dark:text-slate-300">
                   Votre profil ne correspond pas exactement à une offre ? Remplissez ce formulaire — nous étudions toutes les candidatures sérieuses.
                 </p>
@@ -87,12 +87,12 @@ export default function CarrieresPage() {
                     { label: "Poste visé (optionnel)", name: "poste", type: "text", placeholder: "Ex : Agent de transit" },
                   ].map((field) => (
                     <label key={field.name} className="block">
-                      <span className="mb-1 block text-xs font-black uppercase tracking-[0.16em] text-slate-500 dark:text-slate-300">{field.label}</span>
+                      <span className="mb-1 block text-xs font-bold text-slate-500 dark:text-slate-300">{field.label}</span>
                       <input className="field" name={field.name} type={field.type} placeholder={field.placeholder} required={field.name !== "poste"} />
                     </label>
                   ))}
                   <label className="block">
-                    <span className="mb-1 block text-xs font-black uppercase tracking-[0.16em] text-slate-500 dark:text-slate-300">Message / Présentation</span>
+                    <span className="mb-1 block text-xs font-bold text-slate-500 dark:text-slate-300">Message / Présentation</span>
                     <textarea className="field min-h-24 resize-y" name="message" placeholder="Présentez-vous brièvement et décrivez votre expérience." />
                   </label>
                 </div>
@@ -107,7 +107,7 @@ export default function CarrieresPage() {
                 <button
                   type="submit"
                   disabled={appStatus === "sending"}
-                  className="mt-4 inline-flex items-center gap-2 rounded-full bg-brand-green px-5 py-3 text-sm font-black text-white shadow-lg shadow-brand-green/20 transition hover:-translate-y-0.5 hover:bg-[#095a31] disabled:cursor-not-allowed disabled:opacity-70"
+                  className="mt-4 inline-flex items-center gap-2 rounded-full bg-brand-green px-5 py-3 text-sm font-bold text-white shadow-lg shadow-brand-green/20 transition hover:-translate-y-0.5 hover:bg-[#095a31] disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {appStatus === "sending" ? "Envoi en cours..." : "Envoyer ma candidature"}
                   <ArrowRight className="h-4 w-4" />
@@ -122,13 +122,13 @@ export default function CarrieresPage() {
             </div>
 
             <div>
-              <p className="mb-5 text-xs font-black uppercase tracking-[0.22em] text-brand-orange">Offres d'emploi</p>
+              <p className="mb-5 text-xs font-bold text-brand-orange">Offres d'emploi</p>
               {jobs.length === 0 ? (
                 <div className="flex min-h-64 flex-col items-center justify-center gap-4 rounded-lg border border-dashed border-slate-300 bg-white p-10 text-center dark:border-white/20 dark:bg-white/5">
                   <span className="grid h-14 w-14 place-items-center rounded-full bg-brand-gray shadow-soft dark:bg-white/10">
                     <Briefcase className="h-6 w-6 text-slate-400 dark:text-slate-500" />
                   </span>
-                  <p className="font-black text-brand-dark dark:text-white">Aucune offre en cours</p>
+                  <p className="font-bold text-brand-dark dark:text-white">Aucune offre en cours</p>
                   <p className="max-w-xs text-sm leading-7 text-slate-500 dark:text-slate-400">
                     Revenez bientôt — les prochaines opportunités seront publiées ici.
                   </p>
@@ -150,14 +150,14 @@ export default function CarrieresPage() {
                         </span>
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="text-base font-black text-brand-dark dark:text-white">{job.title}</h3>
-                            <span className="rounded-full bg-brand-orange/15 px-3 py-0.5 text-xs font-black text-brand-orange">{job.type}</span>
+                            <h3 className="text-base font-bold text-brand-dark dark:text-white">{job.title}</h3>
+                            <span className="rounded-full bg-brand-orange/15 px-3 py-0.5 text-xs font-bold text-brand-orange">{job.type}</span>
                             <span className="rounded-full bg-slate-100 px-3 py-0.5 text-xs font-bold text-slate-500 dark:bg-white/10 dark:text-slate-300">{job.location}</span>
                           </div>
                           <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">{job.description}</p>
                           <a
                             href={`mailto:kessotransit@yahoo.fr?subject=Candidature%20%E2%80%94%20${encodeURIComponent(job.title)}`}
-                            className="mt-4 inline-flex items-center gap-2 text-sm font-black text-brand-green transition hover:text-[#095a31] dark:text-brand-light"
+                            className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-brand-green transition hover:text-[#095a31] dark:text-brand-light"
                           >
                             Postuler <ArrowRight className="h-4 w-4" />
                           </a>

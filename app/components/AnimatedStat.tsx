@@ -24,7 +24,7 @@ export function AnimatedStat({ value, prefix, suffix, label }: { value: number; 
 
   return (
     <div ref={ref} className="rounded-lg bg-white p-5 shadow-soft dark:bg-white/10">
-      <div className="text-3xl font-black text-brand-green dark:text-brand-light">
+      <div className="text-3xl font-bold text-brand-green dark:text-brand-light">
         {prefix}{count.toLocaleString("fr-FR")}{suffix}
       </div>
       <p className="mt-2 text-sm font-semibold text-slate-600 dark:text-slate-300">{label}</p>

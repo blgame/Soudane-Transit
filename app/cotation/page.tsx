@@ -82,13 +82,13 @@ export default function CotationPage() {
                 { label: "Volume / Poids", name: "volumePoids", placeholder: "Ex: 12 CBM / 2400 kg", type: "text" },
               ].map((field) => (
                 <label key={field.name} className="block">
-                  <span className="mb-2 block text-xs font-black uppercase tracking-[0.18em] text-slate-500 dark:text-slate-300">{field.label}</span>
+                  <span className="mb-2 block text-xs font-bold text-slate-500 dark:text-slate-300">{field.label}</span>
                   <input className="field" name={field.name} placeholder={field.placeholder} required={field.name !== "societe"} type={field.type} />
                 </label>
               ))}
 
               <label className="block">
-                <span className="mb-2 block text-xs font-black uppercase tracking-[0.18em] text-slate-500 dark:text-slate-300">Type de conteneur</span>
+                <span className="mb-2 block text-xs font-bold text-slate-500 dark:text-slate-300">Type de conteneur</span>
                 <select className="field" name="typeConteneur" required>
                   <option>20 pieds</option>
                   <option>40 pieds</option>
@@ -99,7 +99,7 @@ export default function CotationPage() {
               </label>
 
               <label className="block sm:col-span-2">
-                <span className="mb-2 block text-xs font-black uppercase tracking-[0.18em] text-slate-500 dark:text-slate-300">Message</span>
+                <span className="mb-2 block text-xs font-bold text-slate-500 dark:text-slate-300">Message</span>
                 <textarea className="field min-h-32 resize-y" name="message" placeholder="Décrivez votre besoin, les délais et les contraintes de livraison." />
               </label>
 
@@ -116,7 +116,7 @@ export default function CotationPage() {
               <button
                 type="submit"
                 disabled={quoteStatus === "sending"}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-7 py-4 text-sm font-black text-white shadow-lg shadow-brand-orange/25 transition hover:-translate-y-0.5 hover:bg-[#e96f17] disabled:cursor-not-allowed disabled:opacity-70 sm:col-span-2 sm:w-fit"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-7 py-4 text-sm font-bold text-white shadow-lg shadow-brand-orange/25 transition hover:-translate-y-0.5 hover:bg-[#e96f17] disabled:cursor-not-allowed disabled:opacity-70 sm:col-span-2 sm:w-fit"
               >
                 {quoteStatus === "sending" ? "Envoi en cours..." : "Recevoir ma cotation"}
                 <ArrowRight className="h-4 w-4" />
@@ -147,7 +147,7 @@ export default function CotationPage() {
               <div className="mt-8 grid gap-4 sm:grid-cols-2">
                 {[["Longueur (cm)", "length"], ["Largeur (cm)", "width"], ["Hauteur (cm)", "height"], ["Nombre de colis", "quantity"]].map(([label, key]) => (
                   <label key={key} className="block">
-                    <span className="mb-2 block text-xs font-black uppercase tracking-[0.18em] text-slate-500 dark:text-slate-300">{label}</span>
+                    <span className="mb-2 block text-xs font-bold text-slate-500 dark:text-slate-300">{label}</span>
                     <input
                       className="field"
                       inputMode="decimal"
@@ -167,14 +167,14 @@ export default function CotationPage() {
             >
               <div className="rounded-lg bg-brand-dark p-6 text-white shadow-premium">
                 <Calculator className="h-8 w-8 text-brand-orange" />
-                <p className="mt-6 text-sm font-bold uppercase tracking-[0.18em] text-white/60">Volume CBM</p>
-                <p className="mt-3 text-4xl font-black">{cbmValue.toFixed(2)}</p>
+                <p className="mt-6 text-sm font-bold text-white/60">Volume CBM</p>
+                <p className="mt-3 text-4xl font-bold">{cbmValue.toFixed(2)}</p>
                 <p className="mt-2 text-sm text-white/70">mètres cubes estimés</p>
               </div>
               <div className="rounded-lg bg-white p-6 shadow-premium dark:bg-white/10">
                 <Route className="h-8 w-8 text-brand-green dark:text-brand-light" />
-                <p className="mt-6 text-sm font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-300">Estimation fret</p>
-                <p className="mt-3 text-4xl font-black text-brand-dark dark:text-white">${freightEstimate.toLocaleString("fr-FR")}</p>
+                <p className="mt-6 text-sm font-bold text-slate-500 dark:text-slate-300">Estimation fret</p>
+                <p className="mt-3 text-4xl font-bold text-brand-dark dark:text-white">${freightEstimate.toLocaleString("fr-FR")}</p>
                 <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Base indicative hors taxes et frais portuaires</p>
               </div>
             </motion.div>

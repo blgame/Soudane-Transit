@@ -40,17 +40,20 @@ export const stats = [
   { value: 96, suffix: "%", label: "satisfaction client" },
 ];
 
-export const solutionPillars: Array<{ title: string; label: string; description: string; icon: LucideIcon }> = [
-  { title: "Ocean freight", label: "Maritime", description: "Conteneurs FCL/LCL, coordination portuaire et enlèvement.", icon: Anchor },
-  { title: "Air cargo", label: "Aérien", description: "Traitement rapide des expéditions sensibles ou urgentes.", icon: Plane },
-  { title: "Inland delivery", label: "Terrestre", description: "Camionnage, livraison finale et restitution conteneur.", icon: Truck },
-  { title: "Customs care", label: "Douane", description: "Dossier, conformité, taxes et assistance documentaire.", icon: FileCheck2 },
+export const solutionPillars: Array<{ title: string; description: string; icon: LucideIcon }> = [
+  { title: "Fret maritime", description: "Conteneurs complets ou en groupage, coordination portuaire et enlèvement.", icon: Anchor },
+  { title: "Fret aérien", description: "Traitement rapide des expéditions urgentes ou sensibles.", icon: Plane },
+  { title: "Transport terrestre", description: "Camionnage jusqu'à votre entrepôt et restitution du conteneur vide.", icon: Truck },
+  { title: "Dédouanement", description: "Déclaration, droits et taxes, conformité et suivi jusqu'à la mainlevée.", icon: FileCheck2 },
 ];
 
-export const testimonials = [
-  { name: "Ibrahima Diallo", role: "Directeur commercial, Dakar", quote: "Grâce à Soudane Transit, notre dossier était prêt avant l'arrivée du navire. Le dédouanement s'est fait sans blocage et dans les meilleurs délais. Une équipe sérieuse qui connaît le port de Dakar." },
-  { name: "Fatou Sarr", role: "Responsable import/export", quote: "Depuis que nous travaillons avec eux, nous n'avons plus eu un seul problème documentaire. Réactifs, disponibles, et toujours honnêtes sur les délais." },
-  { name: "Moussa Camara", role: "Importateur, Sénégal", quote: "Ce qui m'a convaincu, c'est leur disponibilité même le samedi. On sent qu'ils prennent nos opérations au sérieux comme si c'était les leurs." },
+// Le parcours d'un conteneur importé, tel que Soudane Transit le prend en charge.
+export const processSteps: Array<{ title: string; description: string }> = [
+  { title: "Avant l'arrivée", description: "Nous vérifions le connaissement, la facture et la liste de colisage avant que le navire n'accoste." },
+  { title: "Arrivée au port", description: "Suivi du manifeste et préparation de l'enlèvement au port de Dakar." },
+  { title: "Déclaration en douane", description: "Déclaration, calcul des droits et taxes, réponse aux contrôles." },
+  { title: "Mainlevée", description: "La douane libère votre marchandise : elle peut quitter le port." },
+  { title: "Livraison", description: "Camion jusqu'à votre entrepôt, à Dakar ou en région, puis restitution du conteneur." },
 ];
 
 export const faqs = [
