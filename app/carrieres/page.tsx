@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Briefcase } from "lucide-react";
 import { SectionIntro } from "../components/SectionIntro";
+import { Turnstile } from "../components/Turnstile";
 import { cn } from "../lib/utils";
 import type { Job } from "../lib/data";
 import jobsRaw from "../../data/jobs.json";
@@ -13,6 +14,7 @@ const jobs = jobsRaw as unknown as Job[];
 export default function CarrieresPage() {
   const [appStatus, setAppStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [appMessage, setAppMessage] = useState("");
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
 
   const handleAppSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -30,6 +32,8 @@ export default function CarrieresPage() {
           email: fd.get("email"),
           poste: fd.get("poste") || "Non renseigné",
           message: fd.get("message") || "Non renseigné",
+          siteWeb: fd.get("siteWeb") || "",
+          "cf-turnstile-response": fd.get("cf-turnstile-response") || "",
         }),
       });
       const result = (await response.json()) as { message?: string };
@@ -39,11 +43,18 @@ export default function CarrieresPage() {
         form.reset();
       } else {
         setAppStatus("error");
-        setAppMessage("Envoi échoué. Contactez-nous à kessotransit@yahoo.fr ou au +221 33 842 78 35.");
+        setAppMessage(
+          (response.status === 400 || response.status === 429) && result.message
+            ? result.message
+            : "Envoi échoué. Contactez-nous à kessotransit@yahoo.fr ou au +221 33 842 78 35."
+        );
       }
     } catch {
       setAppStatus("error");
       setAppMessage("Envoi échoué. Contactez-nous à kessotransit@yahoo.fr ou au +221 33 842 78 35.");
+    } finally {
+      // Un jeton anti-robot ne sert qu'une fois : on en redemande un pour un éventuel nouvel envoi.
+      setCaptchaResetKey((k) => k + 1);
     }
   };
 
@@ -61,7 +72,7 @@ export default function CarrieresPage() {
 
               <form
                 onSubmit={handleAppSubmit}
-                className="mt-8 rounded-lg border border-brand-green/30 bg-brand-light p-6 dark:bg-brand-green/10"
+                className="relative mt-8 rounded-lg border border-brand-green/30 bg-brand-light p-6 dark:bg-brand-green/10"
               >
                 <Briefcase className="h-7 w-7 text-brand-green dark:text-brand-light" />
                 <p className="mt-4 text-sm font-black text-brand-dark dark:text-white">Candidature spontanée</p>
@@ -85,6 +96,14 @@ export default function CarrieresPage() {
                     <textarea className="field min-h-24 resize-y" name="message" placeholder="Présentez-vous brièvement et décrivez votre expérience." />
                   </label>
                 </div>
+                {/* Champ piège : invisible pour les humains, rempli par les robots. */}
+                <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
+                  <label>
+                    Site web
+                    <input name="siteWeb" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+                  </label>
+                </div>
+                <Turnstile resetKey={captchaResetKey} className="mt-4" />
                 <button
                   type="submit"
                   disabled={appStatus === "sending"}

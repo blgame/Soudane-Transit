@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { blockSpam } from "../../lib/antispam";
 
 type CandidaturePayload = {
   nom?: string;
@@ -6,7 +7,11 @@ type CandidaturePayload = {
   email?: string;
   poste?: string;
   message?: string;
+  siteWeb?: string;
+  "cf-turnstile-response"?: string;
 };
+
+type CandidatureData = Omit<Required<CandidaturePayload>, "siteWeb" | "cf-turnstile-response">;
 
 const recipientEmail = process.env.QUOTE_TO_EMAIL || "kessotransit@yahoo.fr";
 
@@ -38,7 +43,7 @@ function escapeHtml(value: string) {
     .replaceAll("'", "&#039;");
 }
 
-function buildPlainText(data: Required<CandidaturePayload>) {
+function buildPlainText(data: CandidatureData) {
   return [
     "Nouvelle candidature spontanée — Soudane Transit",
     "",
@@ -52,7 +57,7 @@ function buildPlainText(data: Required<CandidaturePayload>) {
   ].join("\n");
 }
 
-function buildHtml(data: Required<CandidaturePayload>) {
+function buildHtml(data: CandidatureData) {
   const rows = [
     ["Nom", data.nom],
     ["Téléphone", data.telephone],
@@ -101,7 +106,13 @@ export async function POST(request: Request) {
     );
   }
 
-  const data: Required<CandidaturePayload> = {
+  const blocked = await blockSpam(request, body, {
+    formName: "candidature",
+    fakeSuccessMessage: "Votre candidature a été envoyée avec succès. Nous reviendrons vers vous rapidement."
+  });
+  if (blocked) return blocked;
+
+  const data: CandidatureData = {
     nom: truncate(normalize(body.nom), "nom"),
     telephone: truncate(normalize(body.telephone), "telephone"),
     email: truncate(normalize(body.email), "email"),

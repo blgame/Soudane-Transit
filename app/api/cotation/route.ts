@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { blockSpam } from "../../lib/antispam";
 
 type CotationPayload = {
   nom?: string;
@@ -117,30 +118,6 @@ function buildMailto(subject: string, body: string) {
   return `mailto:${recipientEmail}?${params.toString()}`;
 }
 
-async function verifyTurnstile(token: string, ip: string | null) {
-  const secret = process.env.TURNSTILE_SECRET_KEY;
-  if (!secret) {
-    console.warn("TURNSTILE_SECRET_KEY absent : vérification anti-robot désactivée.");
-    return true;
-  }
-  if (!token) return false;
-
-  const form = new URLSearchParams({ secret, response: token });
-  if (ip) form.set("remoteip", ip);
-
-  try {
-    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-      method: "POST",
-      body: form
-    });
-    const result = (await res.json()) as { success?: boolean };
-    return result.success === true;
-  } catch (error) {
-    console.error("Turnstile verification error:", error);
-    return false;
-  }
-}
-
 export async function POST(request: Request) {
   let body: CotationPayload;
 
@@ -153,21 +130,11 @@ export async function POST(request: Request) {
     );
   }
 
-  // Champ piège rempli : c'est un robot. On répond « succès » sans rien envoyer pour ne pas l'alerter.
-  if (normalize(body.siteWeb)) {
-    return NextResponse.json({
-      message: "Votre demande de cotation a été envoyée avec succès."
-    });
-  }
-
-  const ip = request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
-  const isHuman = await verifyTurnstile(normalize(body["cf-turnstile-response"]), ip);
-  if (!isHuman) {
-    return NextResponse.json(
-      { message: "La vérification anti-robot a échoué. Merci de cocher la case et de réessayer." },
-      { status: 400 }
-    );
-  }
+  const blocked = await blockSpam(request, body, {
+    formName: "cotation",
+    fakeSuccessMessage: "Votre demande de cotation a été envoyée avec succès."
+  });
+  if (blocked) return blocked;
 
   const data: ContactData = {
     nom: truncate(normalize(body.nom), "nom"),

@@ -39,7 +39,7 @@ export default function CotationPage() {
       } else {
         setQuoteStatus("error");
         setQuoteMessage(
-          response.status === 400 && result.message
+          (response.status === 400 || response.status === 429) && result.message
             ? result.message
             : "Envoyez votre demande directement à kessotransit@yahoo.fr ou appelez le +221 33 842 78 35."
         );
