@@ -19,6 +19,7 @@ export const metadata: Metadata = {
     siteName: "Soudane Transit",
     type: "website"
   },
+  alternates: { canonical: "/" },
   robots: { index: true, follow: true }
 };
 
